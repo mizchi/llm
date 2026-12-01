@@ -1,25 +1,25 @@
 ///|
 test "Role::to_string" {
   @debug.debug_inspect(
-    Role::User.to_string(),
+    @llm.Role::User.to_string(),
     content=(
       #|"user"
     ),
   )
   @debug.debug_inspect(
-    Role::Assistant.to_string(),
+    @llm.Role::Assistant.to_string(),
     content=(
       #|"assistant"
     ),
   )
   @debug.debug_inspect(
-    Role::System.to_string(),
+    @llm.Role::System.to_string(),
     content=(
       #|"system"
     ),
   )
   @debug.debug_inspect(
-    Role::Tool.to_string(),
+    @llm.Role::Tool.to_string(),
     content=(
       #|"tool"
     ),
@@ -29,31 +29,31 @@ test "Role::to_string" {
 ///|
 test "Role::from_string" {
   @debug.debug_inspect(
-    Role::from_string("user"),
+    @llm.Role::from_string("user"),
     content=(
       #|User
     ),
   )
   @debug.debug_inspect(
-    Role::from_string("assistant"),
+    @llm.Role::from_string("assistant"),
     content=(
       #|Assistant
     ),
   )
   @debug.debug_inspect(
-    Role::from_string("system"),
+    @llm.Role::from_string("system"),
     content=(
       #|System
     ),
   )
   @debug.debug_inspect(
-    Role::from_string("tool"),
+    @llm.Role::from_string("tool"),
     content=(
       #|Tool
     ),
   )
   @debug.debug_inspect(
-    Role::from_string("unknown"),
+    @llm.Role::from_string("unknown"),
     content=(
       #|User
     ),
@@ -62,7 +62,7 @@ test "Role::from_string" {
 
 ///|
 test "Message::text" {
-  let msg = Message::text(User, "hello")
+  let msg = @llm.Message::text(User, "hello")
   @debug.debug_inspect(
     msg.role,
     content=(
@@ -79,7 +79,7 @@ test "Message::text" {
 
 ///|
 test "Message::user" {
-  let msg = Message::user("hi")
+  let msg = @llm.Message::user("hi")
   @debug.debug_inspect(
     msg.role,
     content=(
@@ -96,7 +96,7 @@ test "Message::user" {
 
 ///|
 test "Message::assistant" {
-  let msg = Message::assistant("reply")
+  let msg = @llm.Message::assistant("reply")
   @debug.debug_inspect(
     msg.role,
     content=(
@@ -113,7 +113,7 @@ test "Message::assistant" {
 
 ///|
 test "Message::get_text with multiple blocks" {
-  let msg : Message = {
+  let msg : @llm.Message = {
     role: Assistant,
     content: [Text("hello "), Text("world")],
   }
@@ -127,7 +127,7 @@ test "Message::get_text with multiple blocks" {
 
 ///|
 test "Message::get_text ignores non-text blocks" {
-  let msg : Message = {
+  let msg : @llm.Message = {
     role: Assistant,
     content: [Text("text"), ToolUse(id="1", name="tool", input=Json::null())],
   }
@@ -141,25 +141,34 @@ test "Message::get_text ignores non-text blocks" {
 
 ///|
 test "FinishReason::from_string" {
-  @debug.debug_inspect(FinishReason::from_string("stop"), content="Stop")
-  @debug.debug_inspect(FinishReason::from_string("end_turn"), content="Stop")
-  @debug.debug_inspect(FinishReason::from_string("tool_use"), content="ToolUse")
+  @debug.debug_inspect(@llm.FinishReason::from_string("stop"), content="Stop")
   @debug.debug_inspect(
-    FinishReason::from_string("tool_calls"),
+    @llm.FinishReason::from_string("end_turn"),
+    content="Stop",
+  )
+  @debug.debug_inspect(
+    @llm.FinishReason::from_string("tool_use"),
     content="ToolUse",
   )
-  @debug.debug_inspect(FinishReason::from_string("length"), content="Length")
   @debug.debug_inspect(
-    FinishReason::from_string("max_tokens"),
+    @llm.FinishReason::from_string("tool_calls"),
+    content="ToolUse",
+  )
+  @debug.debug_inspect(
+    @llm.FinishReason::from_string("length"),
     content="Length",
   )
   @debug.debug_inspect(
-    FinishReason::from_string("content_filter"),
+    @llm.FinishReason::from_string("max_tokens"),
+    content="Length",
+  )
+  @debug.debug_inspect(
+    @llm.FinishReason::from_string("content_filter"),
     content="ContentFilter",
   )
-  @debug.debug_inspect(FinishReason::from_string("error"), content="Error")
+  @debug.debug_inspect(@llm.FinishReason::from_string("error"), content="Error")
   @debug.debug_inspect(
-    FinishReason::from_string("xyz"),
+    @llm.FinishReason::from_string("xyz"),
     content=(
       #|Unknown("xyz")
     ),

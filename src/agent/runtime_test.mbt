@@ -16,9 +16,9 @@ fn runtime_core_json_get_string(obj : Json, key : String) -> String? {
 
 ///|
 test "run_runtime_turn stores user/assistant history for user inbound" {
-  let sessions = SessionManager::new()
+  let sessions = @agent.SessionManager::new()
   let seen_history_len = Ref(-1)
-  let req = RuntimeTurnRequest::new(
+  let req = @agent.RuntimeTurnRequest::new(
     UserInbound,
     "cli:42",
     "cli",
@@ -26,7 +26,7 @@ test "run_runtime_turn stores user/assistant history for user inbound" {
     "u1",
     "hello",
   )
-  let result = run_runtime_turn(sessions, req, fn(
+  let result = @agent.run_runtime_turn(sessions, req, fn(
     history,
     current,
     _channel,
@@ -54,17 +54,17 @@ test "run_runtime_turn stores user/assistant history for user inbound" {
 
 ///|
 test "run_runtime_turn prefixes system sender and drops outbound metadata" {
-  let sessions = SessionManager::new()
-  let req = RuntimeTurnRequest::new(
+  let sessions = @agent.SessionManager::new()
+  let req = @agent.RuntimeTurnRequest::new(
     SystemInbound,
     "telegram:abc",
     "telegram",
     "abc",
     "subagent",
     "background done",
-    metadata={ "origin": "x".to_json() },
+    metadata={ "origin": ToJson::to_json("x") },
   )
-  let result = run_runtime_turn(sessions, req, fn(
+  let result = @agent.run_runtime_turn(sessions, req, fn(
     _history,
     _current,
     _channel,

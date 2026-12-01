@@ -17,7 +17,7 @@ fn session_json_get_string(obj : Json, key : String) -> String? {
 ///|
 test "session manager stores and returns recent history" {
   let now = Ref(100)
-  let manager = SessionManager::new(clock=fn() { now.val })
+  let manager = @agent.SessionManager::new(clock=fn() { now.val })
   let session = manager.get_or_create("cli:1")
   session.add_message("user", "hello")
   now.val = 110
@@ -38,7 +38,7 @@ test "session manager stores and returns recent history" {
 ///|
 test "session manager list sorts by updated time desc" {
   let now = Ref(10)
-  let manager = SessionManager::new(clock=fn() { now.val })
+  let manager = @agent.SessionManager::new(clock=fn() { now.val })
   let s1 = manager.get_or_create("cli:1")
   s1.add_message("user", "a")
   manager.save(s1)
@@ -54,7 +54,7 @@ test "session manager list sorts by updated time desc" {
 
 ///|
 test "session manager delete removes session" {
-  let manager = SessionManager::new()
+  let manager = @agent.SessionManager::new()
   let s = manager.get_or_create("cli:gone")
   s.add_message("user", "x")
   manager.save(s)

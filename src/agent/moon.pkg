@@ -1,5 +1,8 @@
 import {
-  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "mizchi/llm",
 }
+
+import {
+  "moonbitlang/core/debug",
+} for "test"

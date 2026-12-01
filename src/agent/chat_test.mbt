@@ -21,7 +21,7 @@ fn chat_json_has_field(obj : Json, key : String) -> Bool {
 
 ///|
 test "add_tool_result appends tool role payload" {
-  let out = add_tool_result([], "id1", "read_file", "ok")
+  let out = @agent.add_tool_result([], "id1", "read_file", "ok")
   assert_eq(out.length(), 1)
   @debug.debug_inspect(
     chat_json_get_string_field(out[0], "role"),
@@ -44,9 +44,9 @@ test "add_tool_result appends tool role payload" {
 ///|
 test "add_assistant_message supports optional tool_calls and reasoning" {
   let tool_calls : Array[Json] = [
-    { "id": "call_1".to_json(), "type": "function".to_json() },
+    { "id": ToJson::to_json("call_1"), "type": ToJson::to_json("function") },
   ]
-  let out = add_assistant_message(
+  let out = @agent.add_assistant_message(
     [],
     Some("hello"),
     Some(tool_calls),
@@ -66,7 +66,7 @@ test "add_assistant_message supports optional tool_calls and reasoning" {
     chat_json_get_string_field(out[0], "reasoning_content"),
     content="Some(\"think\")",
   )
-  let out2 = add_assistant_message([], None, None, None)
+  let out2 = @agent.add_assistant_message([], None, None, None)
   @debug.debug_inspect(
     chat_json_get_string_field(out2[0], "content"),
     content="Some(\"\")",

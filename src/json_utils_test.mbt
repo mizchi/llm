@@ -1,6 +1,6 @@
 ///|
 test "ContentBlock::to_anthropic_json - Text" {
-  let block : ContentBlock = Text("hello")
+  let block : @llm.ContentBlock = Text("hello")
   @debug.debug_inspect(
     block.to_anthropic_json().stringify(),
     content=(
@@ -11,8 +11,8 @@ test "ContentBlock::to_anthropic_json - Text" {
 
 ///|
 test "ContentBlock::to_anthropic_json - ToolUse" {
-  let block : ContentBlock = ToolUse(id="call_1", name="read_file", input={
-    "path": "foo.txt".to_json(),
+  let block : @llm.ContentBlock = ToolUse(id="call_1", name="read_file", input={
+    "path": ToJson::to_json("foo.txt"),
   })
   @debug.debug_inspect(
     block.to_anthropic_json().stringify(),
@@ -24,7 +24,7 @@ test "ContentBlock::to_anthropic_json - ToolUse" {
 
 ///|
 test "ContentBlock::to_anthropic_json - ToolResult" {
-  let block : ContentBlock = ToolResult(
+  let block : @llm.ContentBlock = ToolResult(
     tool_use_id="call_1",
     content="file content",
     is_error=false,
@@ -39,7 +39,7 @@ test "ContentBlock::to_anthropic_json - ToolResult" {
 
 ///|
 test "Message::to_anthropic_json" {
-  let msg = Message::user("hello")
+  let msg = @llm.Message::user("hello")
   @debug.debug_inspect(
     msg.to_anthropic_json().stringify(),
     content=(
@@ -50,7 +50,7 @@ test "Message::to_anthropic_json" {
 
 ///|
 test "Message::to_openai_json - simple text" {
-  let msg = Message::user("hello")
+  let msg = @llm.Message::user("hello")
   @debug.debug_inspect(
     msg.to_openai_json().stringify(),
     content=(
@@ -61,7 +61,7 @@ test "Message::to_openai_json - simple text" {
 
 ///|
 test "Message::to_openai_json - tool result" {
-  let msg : Message = {
+  let msg : @llm.Message = {
     role: Tool,
     content: [
       ToolResult(tool_use_id="call_1", content="result", is_error=false),
@@ -77,16 +77,25 @@ test "Message::to_openai_json - tool result" {
 
 ///|
 test "json_get_string" {
-  let j : Json = { "name": "test".to_json(), "value": Json::number(42.0) }
-  @debug.debug_inspect(json_get_string(j, "name"), content="Some(\"test\")")
-  @debug.debug_inspect(json_get_string(j, "value"), content="None")
-  @debug.debug_inspect(json_get_string(j, "missing"), content="None")
+  let j : Json = {
+    "name": ToJson::to_json("test"),
+    "value": Json::number(42.0),
+  }
+  @debug.debug_inspect(
+    @llm.json_get_string(j, "name"),
+    content="Some(\"test\")",
+  )
+  @debug.debug_inspect(@llm.json_get_string(j, "value"), content="None")
+  @debug.debug_inspect(@llm.json_get_string(j, "missing"), content="None")
 }
 
 ///|
 test "json_get_int" {
-  let j : Json = { "count": Json::number(42.0), "name": "test".to_json() }
-  @debug.debug_inspect(json_get_int(j, "count"), content="Some(42)")
-  @debug.debug_inspect(json_get_int(j, "name"), content="None")
-  @debug.debug_inspect(json_get_int(j, "missing"), content="None")
+  let j : Json = {
+    "count": Json::number(42.0),
+    "name": ToJson::to_json("test"),
+  }
+  @debug.debug_inspect(@llm.json_get_int(j, "count"), content="Some(42)")
+  @debug.debug_inspect(@llm.json_get_int(j, "name"), content="None")
+  @debug.debug_inspect(@llm.json_get_int(j, "missing"), content="None")
 }

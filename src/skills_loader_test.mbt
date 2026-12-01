@@ -23,7 +23,7 @@ fn loader_skill_with_meta(meta_lines : String, body : String) -> String {
 
 ///|
 test "skills loader prefers workspace skill over builtin" {
-  let loader = SkillsLoader::new()
+  let loader = @llm.SkillsLoader::new()
   loader.register_builtin_skill(
     "weather",
     loader_skill_with_meta("description: weather", "builtin"),
@@ -41,7 +41,7 @@ test "skills loader prefers workspace skill over builtin" {
 
 ///|
 test "skills loader filters unavailable skills by requirements" {
-  let loader = SkillsLoader::new()
+  let loader = @llm.SkillsLoader::new()
   loader.register_workspace_skill(
     "tmux",
     loader_skill_with_meta(
@@ -63,7 +63,7 @@ test "skills loader filters unavailable skills by requirements" {
 
 ///|
 test "skills loader builds summary and always skills" {
-  let loader = SkillsLoader::new()
+  let loader = @llm.SkillsLoader::new()
   loader.register_workspace_skill(
     "cron",
     loader_skill_with_meta(

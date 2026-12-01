@@ -1,9 +1,9 @@
 ///|
 test "ToolRegistry - register and execute" {
-  let registry = ToolRegistry::new()
-  let schema : Json = { "type": "object".to_json() }
+  let registry = @llm.ToolRegistry::new()
+  let schema : Json = { "type": ToJson::to_json("object") }
   registry.register("greet", "Greet a person", schema, fn(input) {
-    let name = match json_get_string(input, "name") {
+    let name = match @llm.json_get_string(input, "name") {
       Some(n) => n
       None => "world"
     }
@@ -18,7 +18,7 @@ test "ToolRegistry - register and execute" {
     ),
   )
   let (result, is_error) = registry.execute("greet", {
-    "name": "Alice".to_json(),
+    "name": ToJson::to_json("Alice"),
   })
   @debug.debug_inspect(
     result,
@@ -31,7 +31,7 @@ test "ToolRegistry - register and execute" {
 
 ///|
 test "ToolRegistry - execute unknown tool" {
-  let registry = ToolRegistry::new()
+  let registry = @llm.ToolRegistry::new()
   let (result, is_error) = registry.execute("unknown", Json::null())
   @debug.debug_inspect(
     result,
@@ -45,23 +45,23 @@ test "ToolRegistry - execute unknown tool" {
 ///|
 test "ToolDef::to_anthropic_json" {
   let schema : Json = {
-    "type": "object".to_json(),
-    "properties": { "path": { "type": "string".to_json() } },
+    "type": ToJson::to_json("object"),
+    "properties": { "path": { "type": ToJson::to_json("string") } },
   }
-  let tool : ToolDef = {
+  let tool : @llm.ToolDef = {
     name: "read_file",
     description: "Read a file",
     input_schema: schema,
   }
   let j = tool.to_anthropic_json()
   @debug.debug_inspect(
-    json_get_string(j, "name"),
+    @llm.json_get_string(j, "name"),
     content=(
       #|Some("read_file")
     ),
   )
   @debug.debug_inspect(
-    json_get_string(j, "description"),
+    @llm.json_get_string(j, "description"),
     content=(
       #|Some("Read a file")
     ),
@@ -71,21 +71,21 @@ test "ToolDef::to_anthropic_json" {
 ///|
 test "ToolDef::to_openai_json" {
   let schema : Json = {
-    "type": "object".to_json(),
-    "properties": { "path": { "type": "string".to_json() } },
+    "type": ToJson::to_json("object"),
+    "properties": { "path": { "type": ToJson::to_json("string") } },
   }
-  let tool : ToolDef = {
+  let tool : @llm.ToolDef = {
     name: "read_file",
     description: "Read a file",
     input_schema: schema,
   }
   let j = tool.to_openai_json()
   @debug.debug_inspect(
-    json_get_string(j, "type"),
+    @llm.json_get_string(j, "type"),
     content=(
       #|Some("function")
     ),
   )
-  let has_func = !(json_get_object(j, "function") is None)
+  let has_func = !(@llm.json_get_object(j, "function") is None)
   @debug.debug_inspect(has_func, content="true")
 }

@@ -1,6 +1,6 @@
 ///|
 test "subagent queue spawns and returns success result" {
-  let queue = SubagentQueue::new(fn(task) { Ok("done:" + task) })
+  let queue = @agent.SubagentQueue::new(fn(task) { Ok("done:" + task) })
   let status = queue.spawn(
     "collect logs",
     label=Some("logs"),
@@ -26,7 +26,7 @@ test "subagent queue spawns and returns success result" {
 
 ///|
 test "subagent queue returns failure result" {
-  let queue = SubagentQueue::new(fn(_task) { Err("boom") })
+  let queue = @agent.SubagentQueue::new(fn(_task) { Err("boom") })
   ignore(queue.spawn("task-x"))
   let next = queue.run_next()
   match next {

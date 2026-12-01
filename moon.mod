@@ -3,8 +3,8 @@ name = "mizchi/llm"
 version = "0.3.2"
 
 import {
-  "mizchi/x@0.5.3",
-  "moonbitlang/async@0.20.5",
+  "mizchi/x@0.7.1",
+  "moonbitlang/async@0.22.11",
 }
 
 source = "src"

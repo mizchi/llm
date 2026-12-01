@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "mizchi/llm",
   "mizchi/llm/ffi",
@@ -8,3 +7,7 @@ import {
 options(
   targets: { "openai_async.mbt": [ "js" ] },
 )
+
+import {
+  "moonbitlang/core/debug",
+} for "test"

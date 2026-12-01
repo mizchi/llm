@@ -20,8 +20,8 @@ fn json_get_object(j : Json, field : String) -> Json? {
 
 ///|
 test "ToolRegistry - register and execute" {
-  let registry = ToolRegistry::new()
-  let schema : Json = { "type": "object".to_json() }
+  let registry = @tools.ToolRegistry::new()
+  let schema : Json = { "type": ToJson::to_json("object") }
   registry.register("greet", "Greet a person", schema, fn(input) {
     let name = match json_get_string(input, "name") {
       Some(n) => n
@@ -38,7 +38,7 @@ test "ToolRegistry - register and execute" {
     ),
   )
   let (result, is_error) = registry.execute("greet", {
-    "name": "Alice".to_json(),
+    "name": ToJson::to_json("Alice"),
   })
   @debug.debug_inspect(
     result,
@@ -51,7 +51,7 @@ test "ToolRegistry - register and execute" {
 
 ///|
 test "ToolRegistry - execute unknown tool" {
-  let registry = ToolRegistry::new()
+  let registry = @tools.ToolRegistry::new()
   let (result, is_error) = registry.execute("unknown", Json::null())
   @debug.debug_inspect(
     result,
@@ -65,10 +65,10 @@ test "ToolRegistry - execute unknown tool" {
 ///|
 test "ToolDef::to_anthropic_json" {
   let schema : Json = {
-    "type": "object".to_json(),
-    "properties": { "path": { "type": "string".to_json() } },
+    "type": ToJson::to_json("object"),
+    "properties": { "path": { "type": ToJson::to_json("string") } },
   }
-  let tool : ToolDef = {
+  let tool : @tools.ToolDef = {
     name: "read_file",
     description: "Read a file",
     input_schema: schema,
@@ -91,10 +91,10 @@ test "ToolDef::to_anthropic_json" {
 ///|
 test "ToolDef::to_openai_json" {
   let schema : Json = {
-    "type": "object".to_json(),
-    "properties": { "path": { "type": "string".to_json() } },
+    "type": ToJson::to_json("object"),
+    "properties": { "path": { "type": ToJson::to_json("string") } },
   }
-  let tool : ToolDef = {
+  let tool : @tools.ToolDef = {
     name: "read_file",
     description: "Read a file",
     input_schema: schema,
@@ -112,8 +112,8 @@ test "ToolDef::to_openai_json" {
 
 ///|
 test "ToolDef::new constructs definition" {
-  let schema : Json = { "type": "object".to_json() }
-  let tool = ToolDef::new("echo", "echo text", schema)
+  let schema : Json = { "type": ToJson::to_json("object") }
+  let tool = @tools.ToolDef::new("echo", "echo text", schema)
   @debug.debug_inspect(
     tool.name,
     content=(
@@ -130,11 +130,11 @@ test "ToolDef::new constructs definition" {
 
 ///|
 test "ToolRegistry::register_def and execute_result" {
-  let registry = ToolRegistry::new()
-  let tool = ToolDef::new("echo", "echo text", {
-    "type": "object".to_json(),
-    "properties": { "text": { "type": "string".to_json() } },
-    "required": Json::array(["text".to_json()]),
+  let registry = @tools.ToolRegistry::new()
+  let tool = @tools.ToolDef::new("echo", "echo text", {
+    "type": ToJson::to_json("object"),
+    "properties": { "text": { "type": ToJson::to_json("string") } },
+    "required": Json::array([ToJson::to_json("text")]),
   })
   registry.register_def(tool, fn(input) {
     let text = match input {
@@ -148,7 +148,7 @@ test "ToolRegistry::register_def and execute_result" {
     "ECHO:" + text
   })
   assert_true(registry.has("echo"))
-  let ok = registry.execute_result("echo", { "text": "hi".to_json() })
+  let ok = registry.execute_result("echo", { "text": ToJson::to_json("hi") })
   match ok {
     Ok(result) => assert_eq(result, "ECHO:hi")
     Err(_) => assert_true(false)
@@ -166,11 +166,11 @@ test "ToolRegistry::register_def and execute_result" {
 
 ///|
 test "ToolRegistry::definitions builds openai function array" {
-  let registry = ToolRegistry::new()
+  let registry = @tools.ToolRegistry::new()
   registry.register_def(
-    ToolDef::new("sum", "sum numbers", {
-      "type": "object".to_json(),
-      "properties": { "a": { "type": "number".to_json() } },
+    @tools.ToolDef::new("sum", "sum numbers", {
+      "type": ToJson::to_json("object"),
+      "properties": { "a": { "type": ToJson::to_json("number") } },
     }),
     fn(_input) { "ok" },
   )

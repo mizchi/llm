@@ -16,7 +16,7 @@ fn tool_actions_test_json_get_string(obj : Json, key : String) -> String? {
 
 ///|
 test "runtime tool context mutates channel/chat_id" {
-  let ctx = RuntimeToolContext::new(channel="cli", chat_id="direct")
+  let ctx = @agent.RuntimeToolContext::new(channel="cli", chat_id="direct")
   assert_eq(ctx.channel, "cli")
   assert_eq(ctx.chat_id, "direct")
   ctx.set("telegram", "42")
@@ -26,9 +26,9 @@ test "runtime tool context mutates channel/chat_id" {
 
 ///|
 test "tool defs keep expected names and required fields" {
-  let msg = message_tool_def()
-  let spawn = spawn_tool_def()
-  let cron = cron_tool_def()
+  let msg = @agent.message_tool_def()
+  let spawn = @agent.spawn_tool_def()
+  let cron = @agent.cron_tool_def()
   assert_eq(msg.name, "message")
   assert_eq(spawn.name, "spawn")
   assert_eq(cron.name, "cron")
@@ -40,8 +40,9 @@ test "tool defs keep expected names and required fields" {
 
 ///|
 test "resolve_message_tool validates and applies fallback" {
-  let ctx = RuntimeToolContext::new(channel="telegram", chat_id="42")
-  match resolve_message_tool({ "content": "hello".to_json() }, ctx) {
+  let ctx = @agent.RuntimeToolContext::new(channel="telegram", chat_id="42")
+  match
+    @agent.resolve_message_tool({ "content": ToJson::to_json("hello") }, ctx) {
     Ok(plan) => {
       assert_eq(plan.content, "hello")
       assert_eq(plan.channel, "telegram")
@@ -49,7 +50,7 @@ test "resolve_message_tool validates and applies fallback" {
     }
     Err(_) => assert_true(false)
   }
-  match resolve_message_tool({}, ctx) {
+  match @agent.resolve_message_tool({}, ctx) {
     Ok(_) => assert_true(false)
     Err(err) => assert_eq(err, "Error: content is required")
   }
@@ -57,8 +58,9 @@ test "resolve_message_tool validates and applies fallback" {
 
 ///|
 test "resolve_spawn_tool validates and sets default origin" {
-  let ctx = RuntimeToolContext::new()
-  match resolve_spawn_tool({ "task": "collect logs".to_json() }, ctx) {
+  let ctx = @agent.RuntimeToolContext::new()
+  match
+    @agent.resolve_spawn_tool({ "task": ToJson::to_json("collect logs") }, ctx) {
     Ok(plan) => {
       assert_eq(plan.task, "collect logs")
       @debug.debug_inspect(plan.label, content="None")
@@ -67,7 +69,7 @@ test "resolve_spawn_tool validates and sets default origin" {
     }
     Err(_) => assert_true(false)
   }
-  match resolve_spawn_tool({}, ctx) {
+  match @agent.resolve_spawn_tool({}, ctx) {
     Ok(_) => assert_true(false)
     Err(err) => assert_eq(err, "Error: task is required")
   }
@@ -75,13 +77,13 @@ test "resolve_spawn_tool validates and sets default origin" {
 
 ///|
 test "resolve_cron_tool validates action and parameters" {
-  let ctx = RuntimeToolContext::new(channel="telegram", chat_id="42")
+  let ctx = @agent.RuntimeToolContext::new(channel="telegram", chat_id="42")
   match
-    resolve_cron_tool(
+    @agent.resolve_cron_tool(
       {
-        "action": "add".to_json(),
-        "message": "daily reminder".to_json(),
-        "every_seconds": (60).to_json(),
+        "action": ToJson::to_json("add"),
+        "message": ToJson::to_json("daily reminder"),
+        "every_seconds": ToJson::to_json(60),
       },
       ctx,
     ) {
@@ -94,23 +96,26 @@ test "resolve_cron_tool validates action and parameters" {
     }
     _ => assert_true(false)
   }
-  match resolve_cron_tool({ "action": "list".to_json() }, ctx) {
+  match @agent.resolve_cron_tool({ "action": ToJson::to_json("list") }, ctx) {
     Ok(List) => ()
     _ => assert_true(false)
   }
   match
-    resolve_cron_tool(
-      { "action": "remove".to_json(), "job_id": "job-1".to_json() },
+    @agent.resolve_cron_tool(
+      {
+        "action": ToJson::to_json("remove"),
+        "job_id": ToJson::to_json("job-1"),
+      },
       ctx,
     ) {
     Ok(Remove(job_id~)) => assert_eq(job_id, "job-1")
     _ => assert_true(false)
   }
-  match resolve_cron_tool({ "action": "noop".to_json() }, ctx) {
+  match @agent.resolve_cron_tool({ "action": ToJson::to_json("noop") }, ctx) {
     Ok(_) => assert_true(false)
     Err(err) => assert_eq(err, "Unknown action: noop")
   }
-  match resolve_cron_tool({ "action": "add".to_json() }, ctx) {
+  match @agent.resolve_cron_tool({ "action": ToJson::to_json("add") }, ctx) {
     Ok(_) => assert_true(false)
     Err(err) => assert_eq(err, "Error: message is required for add")
   }
@@ -119,15 +124,21 @@ test "resolve_cron_tool validates action and parameters" {
 ///|
 test "formatters keep existing agent_tools messages" {
   assert_eq(
-    format_message_tool_result("telegram", "42"),
+    @agent.format_message_tool_result("telegram", "42"),
     "Message sent to telegram:42",
   )
-  assert_eq(format_cron_remove_result("job-1", true), "Removed job job-1")
-  assert_eq(format_cron_remove_result("job-1", false), "Job job-1 not found")
-  let cron = CronService::new()
-  assert_eq(format_cron_list(cron.list_jobs()), "No scheduled jobs.")
-  let job = cron.add_job("daily", CronSchedule::every(60_000), "daily")
-  let out = format_cron_list(cron.list_jobs())
+  assert_eq(
+    @agent.format_cron_remove_result("job-1", true),
+    "Removed job job-1",
+  )
+  assert_eq(
+    @agent.format_cron_remove_result("job-1", false),
+    "Job job-1 not found",
+  )
+  let cron = @agent.CronService::new()
+  assert_eq(@agent.format_cron_list(cron.list_jobs()), "No scheduled jobs.")
+  let job = cron.add_job("daily", @agent.CronSchedule::every(60_000), "daily")
+  let out = @agent.format_cron_list(cron.list_jobs())
   assert_true(out.contains("Scheduled jobs:"))
   assert_true(out.contains(job.id))
 }

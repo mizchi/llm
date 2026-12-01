@@ -41,14 +41,14 @@ fn has_tool_result(
 ///|
 test "run_agent_loop returns direct response without tools" {
   let calls = Ref(0)
-  let result = run_agent_loop(
-    [{ "role": "user".to_json(), "content": "hello".to_json() }],
+  let result = @agent.run_agent_loop(
+    [{ "role": ToJson::to_json("user"), "content": ToJson::to_json("hello") }],
     [],
     "dummy-model",
     5,
     fn(_messages, _tools, _model) {
       calls.val = calls.val + 1
-      LoopResponse::new("answer", [], None)
+      @agent.LoopResponse::new("answer", [], None)
     },
     fn(_name, _arguments) { "" },
   )
@@ -61,18 +61,18 @@ test "run_agent_loop returns direct response without tools" {
 test "run_agent_loop executes tool call and continues" {
   let calls = Ref(0)
   let saw_tool_result = Ref(false)
-  let result = run_agent_loop(
-    [{ "role": "user".to_json(), "content": "echo hi".to_json() }],
+  let result = @agent.run_agent_loop(
+    [{ "role": ToJson::to_json("user"), "content": ToJson::to_json("echo hi") }],
     [
       {
-        "type": "function".to_json(),
+        "type": ToJson::to_json("function"),
         "function": {
-          "name": "echo".to_json(),
-          "description": "echo text".to_json(),
+          "name": ToJson::to_json("echo"),
+          "description": ToJson::to_json("echo text"),
           "parameters": {
-            "type": "object".to_json(),
-            "properties": { "text": { "type": "string".to_json() } },
-            "required": Json::array(["text".to_json()]),
+            "type": ToJson::to_json("object"),
+            "properties": { "text": { "type": ToJson::to_json("string") } },
+            "required": Json::array([ToJson::to_json("text")]),
           },
         },
       },
@@ -82,15 +82,19 @@ test "run_agent_loop executes tool call and continues" {
     fn(messages, _tools, _model) {
       if calls.val == 0 {
         calls.val = 1
-        LoopResponse::new(
+        @agent.LoopResponse::new(
           "",
-          [LoopToolCall::new("call_1", "echo", { "text": "hi".to_json() })],
+          [
+            @agent.LoopToolCall::new("call_1", "echo", {
+              "text": ToJson::to_json("hi"),
+            }),
+          ],
           None,
         )
       } else {
         calls.val = 2
         saw_tool_result.val = has_tool_result(messages, "call_1", "ECHO:hi")
-        LoopResponse::new("done", [], None)
+        @agent.LoopResponse::new("done", [], None)
       }
     },
     fn(name, args) {
@@ -110,15 +114,19 @@ test "run_agent_loop executes tool call and continues" {
 
 ///|
 test "run_agent_loop returns fallback when max_iterations exceeded" {
-  let result = run_agent_loop(
-    [{ "role": "user".to_json(), "content": "loop".to_json() }],
+  let result = @agent.run_agent_loop(
+    [{ "role": ToJson::to_json("user"), "content": ToJson::to_json("loop") }],
     [],
     "dummy-model",
     1,
     fn(_messages, _tools, _model) {
-      LoopResponse::new(
+      @agent.LoopResponse::new(
         "",
-        [LoopToolCall::new("call_1", "echo", { "text": "hi".to_json() })],
+        [
+          @agent.LoopToolCall::new("call_1", "echo", {
+            "text": ToJson::to_json("hi"),
+          }),
+        ],
         None,
       )
     },
@@ -134,12 +142,12 @@ test "run_agent_loop returns fallback when max_iterations exceeded" {
 ///|
 test "run_agent_loop_with_provider works with callback provider" {
   let calls = Ref(0)
-  let provider = callback_chat_provider(fn(_messages, _tools, _model) {
+  let provider = @agent.callback_chat_provider(fn(_messages, _tools, _model) {
     calls.val = calls.val + 1
-    LoopResponse::new("from-provider", [], None)
+    @agent.LoopResponse::new("from-provider", [], None)
   })
-  let result = run_agent_loop_with_provider(
-    [{ "role": "user".to_json(), "content": "hello".to_json() }],
+  let result = @agent.run_agent_loop_with_provider(
+    [{ "role": ToJson::to_json("user"), "content": ToJson::to_json("hello") }],
     [],
     provider,
     "dummy-model",

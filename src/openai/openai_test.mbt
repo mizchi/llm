@@ -2,7 +2,7 @@
 test "parse_openai_event - text delta" {
   let data =
     #|{"choices":[{"index":0,"delta":{"content":"Hello"},"finish_reason":null}]}
-  let event = parse_openai_event(data)
+  let event = @openai.parse_openai_event(data)
   match event {
     Some(@llm.StreamEvent::TextDelta(text)) =>
       @debug.debug_inspect(
@@ -19,7 +19,7 @@ test "parse_openai_event - text delta" {
 test "parse_openai_event - finish_reason stop" {
   let data =
     #|{"choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
-  let event = parse_openai_event(data)
+  let event = @openai.parse_openai_event(data)
   match event {
     Some(@llm.StreamEvent::MessageEnd(finish_reason~, ..)) =>
       @debug.debug_inspect(finish_reason, content="Stop")
@@ -31,7 +31,7 @@ test "parse_openai_event - finish_reason stop" {
 test "parse_openai_event - tool call start" {
   let data =
     #|{"choices":[{"index":0,"delta":{"tool_calls":[{"id":"call_1","index":0,"function":{"name":"read_file","arguments":""}}]},"finish_reason":null}]}
-  let event = parse_openai_event(data)
+  let event = @openai.parse_openai_event(data)
   match event {
     Some(@llm.StreamEvent::ToolCallStart(id~, name~)) => {
       @debug.debug_inspect(
@@ -55,7 +55,7 @@ test "parse_openai_event - tool call start" {
 test "parse_openai_event - tool call delta" {
   let data =
     #|{"choices":[{"index":0,"delta":{"tool_calls":[{"id":"","index":0,"function":{"name":"","arguments":"{\"path\":"}}]},"finish_reason":null}]}
-  let event = parse_openai_event(data)
+  let event = @openai.parse_openai_event(data)
   match event {
     Some(@llm.StreamEvent::ToolCallDelta(input_delta~, ..)) =>
       @debug.debug_inspect(
@@ -72,7 +72,7 @@ test "parse_openai_event - tool call delta" {
 test "parse_openai_event - finish_reason tool_calls" {
   let data =
     #|{"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}
-  let event = parse_openai_event(data)
+  let event = @openai.parse_openai_event(data)
   match event {
     Some(@llm.StreamEvent::MessageEnd(finish_reason~, ..)) =>
       @debug.debug_inspect(finish_reason, content="ToolUse")
@@ -84,7 +84,7 @@ test "parse_openai_event - finish_reason tool_calls" {
 test "parse_openai_event - error" {
   let data =
     #|{"error":{"message":"rate limited","type":"rate_limit"}}
-  let event = parse_openai_event(data)
+  let event = @openai.parse_openai_event(data)
   match event {
     Some(@llm.StreamEvent::Error(msg)) =>
       @debug.debug_inspect(
@@ -99,7 +99,7 @@ test "parse_openai_event - error" {
 
 ///|
 test "parse_openai_event - invalid json" {
-  let event = parse_openai_event("not json")
+  let event = @openai.parse_openai_event("not json")
   @debug.debug_inspect(event is None, content="true")
 }
 
@@ -107,6 +107,6 @@ test "parse_openai_event - invalid json" {
 test "parse_openai_event - empty choices" {
   let data =
     #|{"choices":[]}
-  let event = parse_openai_event(data)
+  let event = @openai.parse_openai_event(data)
   @debug.debug_inspect(event is None, content="true")
 }

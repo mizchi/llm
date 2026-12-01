@@ -26,7 +26,7 @@ test "parse_skill_frontmatter and strip_skill_frontmatter" {
   let source = skill_with_frontmatter(
     "description: \"shell helper\"\nalways: true", "body text",
   )
-  let (meta, _body) = parse_skill_frontmatter(source)
+  let (meta, _body) = @llm.parse_skill_frontmatter(source)
   match meta {
     Some(m) => {
       assert_eq(m["description"], "shell helper")
@@ -34,7 +34,7 @@ test "parse_skill_frontmatter and strip_skill_frontmatter" {
     }
     None => assert_true(false)
   }
-  assert_eq(strip_skill_frontmatter(source), "body text")
+  assert_eq(@llm.strip_skill_frontmatter(source), "body text")
 }
 
 ///|
@@ -42,14 +42,14 @@ test "skill metadata availability and missing requirements" {
   let meta : Map[String, String] = Map([])
   meta["metadata"] = "{\"nanobot\":{\"requires\":{\"bins\":[\"tmux\"],\"env\":[\"OPENAI_API_KEY\"]}}}"
   assert_false(
-    skill_metadata_is_available(
+    @llm.skill_metadata_is_available(
       Some(meta),
       bins=skill_dummy_bins([]),
       env=skill_dummy_env([]),
     ),
   )
   assert_eq(
-    skill_metadata_missing_requirements(
+    @llm.skill_metadata_missing_requirements(
       Some(meta),
       bins=skill_dummy_bins([]),
       env=skill_dummy_env([]),
@@ -57,7 +57,7 @@ test "skill metadata availability and missing requirements" {
     "CLI: tmux, ENV: OPENAI_API_KEY",
   )
   assert_true(
-    skill_metadata_is_available(
+    @llm.skill_metadata_is_available(
       Some(meta),
       bins=skill_dummy_bins(["tmux"]),
       env=skill_dummy_env([("OPENAI_API_KEY", "x")]),
@@ -69,10 +69,10 @@ test "skill metadata availability and missing requirements" {
 test "skill metadata always flag supports root and namespaced values" {
   let root_meta : Map[String, String] = Map([])
   root_meta["always"] = "yes"
-  assert_true(skill_metadata_is_always(Some(root_meta)))
+  assert_true(@llm.skill_metadata_is_always(Some(root_meta)))
   let ns_meta : Map[String, String] = Map([])
   ns_meta["metadata"] = "{\"nanobot\":{\"always\":true}}"
-  assert_true(skill_metadata_is_always(Some(ns_meta)))
+  assert_true(@llm.skill_metadata_is_always(Some(ns_meta)))
   let none_meta : Map[String, String] = Map([])
-  assert_false(skill_metadata_is_always(Some(none_meta)))
+  assert_false(@llm.skill_metadata_is_always(Some(none_meta)))
 }

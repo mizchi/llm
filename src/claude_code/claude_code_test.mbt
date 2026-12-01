@@ -2,7 +2,7 @@
 test "parse_claude_code_line - assistant text" {
   let line =
     #|{"type":"assistant","message":{"content":[{"type":"text","text":"Hello!"}]}}
-  let event = parse_claude_code_line(line)
+  let event = @claude_code.parse_claude_code_line(line)
   match event {
     Some(@llm.StreamEvent::TextDelta(text)) =>
       @debug.debug_inspect(
@@ -19,7 +19,7 @@ test "parse_claude_code_line - assistant text" {
 test "parse_claude_code_line - result" {
   let line =
     #|{"type":"result","result":"done","usage":{"input_tokens":100,"output_tokens":50}}
-  let event = parse_claude_code_line(line)
+  let event = @claude_code.parse_claude_code_line(line)
   match event {
     Some(@llm.StreamEvent::MessageEnd(finish_reason~, usage~)) => {
       @debug.debug_inspect(finish_reason, content="Stop")
@@ -39,7 +39,7 @@ test "parse_claude_code_line - result" {
 test "parse_claude_code_line - error" {
   let line =
     #|{"type":"error","error":"permission denied"}
-  let event = parse_claude_code_line(line)
+  let event = @claude_code.parse_claude_code_line(line)
   match event {
     Some(@llm.StreamEvent::Error(msg)) =>
       @debug.debug_inspect(
@@ -54,7 +54,7 @@ test "parse_claude_code_line - error" {
 
 ///|
 test "parse_claude_code_line - invalid json" {
-  let event = parse_claude_code_line("not json")
+  let event = @claude_code.parse_claude_code_line("not json")
   @debug.debug_inspect(event is None, content="true")
 }
 
@@ -62,7 +62,7 @@ test "parse_claude_code_line - invalid json" {
 test "parse_claude_code_line - unknown type" {
   let line =
     #|{"type":"system","data":"something"}
-  let event = parse_claude_code_line(line)
+  let event = @claude_code.parse_claude_code_line(line)
   @debug.debug_inspect(event is None, content="true")
 }
 
@@ -70,7 +70,7 @@ test "parse_claude_code_line - unknown type" {
 test "parse_claude_code_line - result without usage" {
   let line =
     #|{"type":"result","result":"done"}
-  let event = parse_claude_code_line(line)
+  let event = @claude_code.parse_claude_code_line(line)
   match event {
     Some(@llm.StreamEvent::MessageEnd(finish_reason~, usage~)) => {
       @debug.debug_inspect(finish_reason, content="Stop")

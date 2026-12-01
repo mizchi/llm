@@ -1,6 +1,6 @@
 ///|
 test "SkillEntry::new builds raw skill definition" {
-  let entry = SkillEntry::new(
+  let entry = @llm.SkillEntry::new(
     "shell", "skills/shell/SKILL.md", "workspace", "# shell skill",
   )
   assert_eq(entry.name, "shell")
@@ -11,7 +11,7 @@ test "SkillEntry::new builds raw skill definition" {
 
 ///|
 test "SkillInfo::new builds listing metadata" {
-  let info = SkillInfo::new(
+  let info = @llm.SkillInfo::new(
     "git", "builtin/skills/git/SKILL.md", "builtin", true,
   )
   assert_eq(info.name, "git")

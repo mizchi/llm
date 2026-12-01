@@ -14,7 +14,7 @@ fn run_command(program : String, args_json : String) -> String {
 
 ///|
 /// Native primitive: run a shell command, return stdout.
-fn run_shell(command : String, _timeout_ms : Int) -> String {
+fn run_shell(command : String, _timeout_ms : Int32) -> String {
   let cmd_bytes = mbt_string_to_utf8_bytes(command)
   llm_popen_ffi(cmd_bytes)
 }

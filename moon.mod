@@ -1,6 +1,6 @@
 name = "mizchi/llm"
 
-version = "0.3.2"
+version = "0.3.3"
 
 import {
   "mizchi/x@0.7.1",
